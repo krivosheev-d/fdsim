@@ -27,6 +27,8 @@ func main() {
 		os.Exit(1)
 	}
 
+	scanRate := time.Duration(cfg.Device.ScanCycleMs) * time.Millisecond
+
 	channels := make([]mathlayer.Channel, 0, len(cfg.Channels))
 	channelIDs := make([]string, 0, len(cfg.Channels))
 	initialValues := make([]float64, 0, len(cfg.Channels))
@@ -38,6 +40,7 @@ func main() {
 			InitialValue: chCfg.InitialValue,
 			Blocks:       chCfg.Blocks,
 			Extra:        chCfg.Config,
+			ScanCycle:    scanRate,
 		})
 		if err != nil {
 			slog.Error("failed to create channel", "channel_id", chCfg.ID, "error", err)
@@ -69,7 +72,6 @@ func main() {
 
 	var wg sync.WaitGroup
 
-	scanRate := time.Duration(cfg.Device.ScanCycleMs) * time.Millisecond
 	engine := mathlayer.NewEngine(channels, pi, scanRate)
 
 	wg.Go(func() {

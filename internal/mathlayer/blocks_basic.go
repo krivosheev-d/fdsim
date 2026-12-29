@@ -39,7 +39,7 @@ type sineBlock struct {
 	currentPhaseRad float64    // Текущее состояние фазы в радианах
 }
 
-func newSineBlock(raw json.RawMessage) (BaseBlock, error) {
+func newSineBlock(raw json.RawMessage, _ BlockContext) (BaseBlock, error) {
 	var cfg sineConfig
 	if err := decodeStrict(raw, &cfg); err != nil {
 		return nil, fmt.Errorf("sine config: %w", err)
@@ -74,7 +74,7 @@ type noiseBlock struct {
 	cfg noiseConfig
 }
 
-func newNoiseBlock(raw json.RawMessage) (BaseBlock, error) {
+func newNoiseBlock(raw json.RawMessage, _ BlockContext) (BaseBlock, error) {
 	var cfg noiseConfig
 	if err := decodeStrict(raw, &cfg); err != nil {
 		return nil, fmt.Errorf("noise config: %w", err)
@@ -103,7 +103,7 @@ type clampBlock struct {
 	cfg clampConfig
 }
 
-func newClampBlock(raw json.RawMessage) (BaseBlock, error) {
+func newClampBlock(raw json.RawMessage, _ BlockContext) (BaseBlock, error) {
 	var cfg clampConfig
 	if err := decodeStrict(raw, &cfg); err != nil {
 		return nil, fmt.Errorf("clamp config: %w", err)
@@ -135,7 +135,7 @@ type linearScaleBlock struct {
 	cfg linearScaleConfig
 }
 
-func newLinearScaleBlock(raw json.RawMessage) (BaseBlock, error) {
+func newLinearScaleBlock(raw json.RawMessage, _ BlockContext) (BaseBlock, error) {
 	var cfg linearScaleConfig
 	if err := decodeStrict(raw, &cfg); err != nil {
 		return nil, fmt.Errorf("linear_scale config: %w", err)
@@ -159,7 +159,7 @@ type inertiaBlock struct {
 	currentValue float64
 }
 
-func newInertiaBlock(raw json.RawMessage) (BaseBlock, error) {
+func newInertiaBlock(raw json.RawMessage, _ BlockContext) (BaseBlock, error) {
 	var cfg inertiaConfig
 	if err := decodeStrict(raw, &cfg); err != nil {
 		return nil, fmt.Errorf("inertia config: %w", err)
