@@ -15,6 +15,7 @@ import (
 	"github.com/krivosheev-d/fdsim/internal/processimage"
 	"github.com/krivosheev-d/fdsim/internal/transport"
 	_ "github.com/krivosheev-d/fdsim/internal/transport/modbus"
+	_ "github.com/krivosheev-d/fdsim/internal/transport/opcua"
 )
 
 func main() {

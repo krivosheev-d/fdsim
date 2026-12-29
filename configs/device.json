@@ -109,6 +109,31 @@
           }
         ]
       }
+    },
+    {
+      "type": "opcua",
+      "config": {
+        "endpoint": "opc.tcp://0.0.0.0:4840",
+        "namespace_uri": "urn:fdsim:plc_01",
+        "bindings": [
+          {
+            "channel_id": "ch_furnace",
+            "target": "input",
+            "node_id": "ns=1;s=Furnace.PowerSetpoint",
+            "browse_name": "PowerSetpoint",
+            "data_type": "float32",
+            "access": "rw"
+          },
+          {
+            "channel_id": "ch_furnace",
+            "target": "output",
+            "node_id": "ns=1;s=Furnace.Temperature",
+            "browse_name": "Temperature",
+            "data_type": "float32",
+            "access": "ro"
+          }
+        ]
+      }
     }
   ]
 }
