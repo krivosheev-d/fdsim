@@ -1,0 +1,114 @@
+{
+  "device": {
+    "id": "plc_01",
+    "scan_cycle_ms": 100
+  },
+  "channels": [
+    {
+      "id": "ch_sine_sensor",
+      "type": "pipeline",
+      "initial_value": 20.0,
+      "blocks": [
+        {
+          "type": "sine",
+          "config": {
+            "amplitude": 5.0,
+            "period_sec": 10.0,
+            "phase_deg": 0
+          }
+        },
+        {
+          "type": "noise",
+          "config": {
+            "max_deviation": 0.15
+          }
+        },
+        {
+          "type": "clamp",
+          "config": {
+            "min": 0.0,
+            "max": 100.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch_furnace",
+      "type": "pipeline",
+      "initial_value": 0.0,
+      "blocks": [
+        {
+          "type": "clamp",
+          "config": {
+            "min": 0.0,
+            "max": 100.0
+          }
+        },
+        {
+          "type": "linear_scale",
+          "config": {
+            "factor": 3.5,
+            "offset": 20.0
+          }
+        },
+        {
+          "type": "inertia",
+          "config": {
+            "time_constant_sec": 10.0,
+            "initial_value": 20.0
+          }
+        },
+        {
+          "type": "noise",
+          "config": {
+            "max_deviation": 0.2
+          }
+        }
+      ]
+    }
+  ],
+  "transports": [
+    {
+      "type": "modbus",
+      "config": {
+        "address": "0.0.0.0:5020",
+        "unit_id": 1,
+        "byte_order": "ABCD",
+        "bindings": [
+          {
+            "channel_id": "ch_sine_sensor",
+            "target": "output",
+            "register_type": "holding",
+            "address": 0,
+            "data_type": "float32",
+            "access": "ro"
+          },
+          {
+            "channel_id": "ch_sine_sensor",
+            "target": "input",
+            "register_type": "holding",
+            "address": 0,
+            "data_type": "float32",
+            "access": "wo"
+          },
+          {
+            "channel_id": "ch_furnace",
+            "target": "input",
+            "register_type": "holding",
+            "address": 2,
+            "data_type": "float32",
+            "access": "rw"
+          },
+          {
+            "channel_id": "ch_furnace",
+            "target": "output",
+            "register_type": "holding",
+            "address": 4,
+            "data_type": "float32",
+            "access": "ro"
+          }
+        ]
+      }
+    }
+  ]
+}
