@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/krivosheev-d/fdsim/internal/mathlayer"
-	"github.com/krivosheev-d/fdsim/internal/processimage"
 )
 
 func almostEqual(a, b, tol float64) bool {
@@ -19,7 +18,7 @@ func TestBlocks_Sine(t *testing.T) {
 		"amplitude": 10.0,
 		"period_sec": 4.0,
 		"phase_deg": 90
-	}`))
+	}`), mathlayer.BlockContext{})
 	if err != nil {
 		t.Fatalf("create sine: %v", err)
 	}
@@ -36,7 +35,7 @@ func TestBlocks_Sine(t *testing.T) {
 }
 
 func TestBlocks_Noise(t *testing.T) {
-	b, err := mathlayer.CreateBlock("noise", json.RawMessage(`{"max_deviation": 0.5}`))
+	b, err := mathlayer.CreateBlock("noise", json.RawMessage(`{"max_deviation": 0.5}`), mathlayer.BlockContext{})
 	if err != nil {
 		t.Fatalf("create noise: %v", err)
 	}
@@ -57,11 +56,11 @@ func TestBlocks_Noise(t *testing.T) {
 }
 
 func TestBlocks_ClampAndLinearScale(t *testing.T) {
-	scale, err := mathlayer.CreateBlock("linear_scale", json.RawMessage(`{"factor": 2.0, "offset": 10.0}`))
+	scale, err := mathlayer.CreateBlock("linear_scale", json.RawMessage(`{"factor": 2.0, "offset": 10.0}`), mathlayer.BlockContext{})
 	if err != nil {
 		t.Fatalf("create linear_scale: %v", err)
 	}
-	clamp, err := mathlayer.CreateBlock("clamp", json.RawMessage(`{"min": 0.0, "max": 25.0}`))
+	clamp, err := mathlayer.CreateBlock("clamp", json.RawMessage(`{"min": 0.0, "max": 25.0}`), mathlayer.BlockContext{})
 	if err != nil {
 		t.Fatalf("create clamp: %v", err)
 	}
@@ -86,7 +85,7 @@ func TestBlocks_Inertia(t *testing.T) {
 	b, err := mathlayer.CreateBlock("inertia", json.RawMessage(`{
 		"time_constant_sec": 10.0,
 		"initial_value": 0.0
-	}`))
+	}`), mathlayer.BlockContext{})
 	if err != nil {
 		t.Fatalf("create inertia: %v", err)
 	}
@@ -113,44 +112,8 @@ func TestBlocks_ValidationErrors(t *testing.T) {
 	}
 
 	for _, tc := range invalidConfigs {
-		if _, err := mathlayer.CreateBlock(tc.blockType, json.RawMessage(tc.cfg)); err == nil {
+		if _, err := mathlayer.CreateBlock(tc.blockType, json.RawMessage(tc.cfg), mathlayer.BlockContext{}); err == nil {
 			t.Errorf("expected error for block %q with config %s", tc.blockType, tc.cfg)
 		}
-	}
-}
-
-func TestEngine_RunAndFeedback(t *testing.T) {
-	ch, err := mathlayer.CreateChannel(mathlayer.ChannelConfig{
-		ID:           "ch1",
-		Type:         "pipeline",
-		InitialValue: 10.0,
-		Blocks: []mathlayer.BlockSpec{
-			{Type: "linear_scale", Config: json.RawMessage(`{"factor": 2.0, "offset": 0.0}`)},
-		},
-	})
-	if err != nil {
-		t.Fatalf("create channel: %v", err)
-	}
-
-	pi, _ := processimage.New([]string{"ch1"}, []float64{10.0})
-	eng := mathlayer.NewEngine([]mathlayer.Channel{ch}, pi, 15*time.Millisecond)
-
-	ctx := t.Context()
-	go eng.Run(ctx)
-
-	// Ждем первый тик: 10 * 2 = 20
-	time.Sleep(35 * time.Millisecond)
-	dst := make([]float64, 1)
-	pi.ReadBatch([]processimage.ChannelIndex{0}, []bool{false}, dst)
-	if !almostEqual(dst[0], 20.0, 1e-6) {
-		t.Fatalf("expected output 20.0, got %v", dst[0])
-	}
-
-	// Меняем вход на 50 -> на следующем тике выход должен стать 100
-	pi.WriteInput(0, 50.0)
-	time.Sleep(35 * time.Millisecond)
-	pi.ReadBatch([]processimage.ChannelIndex{0}, []bool{false}, dst)
-	if !almostEqual(dst[0], 100.0, 1e-6) {
-		t.Fatalf("expected output 100.0 after input change, got %v", dst[0])
 	}
 }

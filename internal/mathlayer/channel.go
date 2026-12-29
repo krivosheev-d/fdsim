@@ -17,6 +17,7 @@ type ChannelConfig struct {
 	InitialValue float64         `json:"initial_value"`
 	Blocks       []BlockSpec     `json:"blocks"`
 	Extra        json.RawMessage `json:"config,omitempty"`
+	ScanCycle    time.Duration
 }
 
 type Channel interface {
@@ -56,7 +57,7 @@ func init() {
 func NewPipelineChannel(cfg ChannelConfig) (Channel, error) {
 	blocks := make([]BaseBlock, 0, len(cfg.Blocks))
 	for i, bSpec := range cfg.Blocks {
-		b, err := CreateBlock(bSpec.Type, bSpec.Config)
+		b, err := CreateBlock(bSpec.Type, bSpec.Config, BlockContext{ScanCycle: cfg.ScanCycle})
 		if err != nil {
 			return nil, fmt.Errorf("channel %s, block #%d (%s): %w", cfg.ID, i, bSpec.Type, err)
 		}
