@@ -216,7 +216,7 @@ func TestOPCUA_ConfigValidation(t *testing.T) {
 		},
 		{
 			name: "invalid node id syntax",
-			cfg:  `{"port": 4840, "bindings": [{"channel_id": "ch1", "target": "output", "node_id": "bad_node_id", "data_type": "float32", "access": "ro"}]}`,
+			cfg:  `{"port": 4840, "bindings": [{"channel_id": "ch1", "target": "output", "node_id": "ns=1;g=not-a-guid", "data_type": "float32", "access": "ro"}]}`,
 		},
 		{
 			name: "duplicate node id",
