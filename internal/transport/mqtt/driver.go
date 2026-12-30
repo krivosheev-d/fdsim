@@ -102,6 +102,8 @@ func (d *Driver) Run(ctx context.Context) error {
 		SetClientID(d.cfg.ClientID).
 		SetCleanSession(true).
 		SetAutoReconnect(true).
+		SetConnectRetry(true).
+		SetConnectRetryInterval(time.Duration(d.cfg.ConnectRetryIntervalMs)*time.Millisecond).
 		SetOrderMatters(false).
 		SetBinaryWill(d.topic("NDEATH", ""), ndeathPayload, 1, false).
 		SetOnConnectHandler(func(c paho.Client) {
@@ -116,6 +118,9 @@ func (d *Driver) Run(ctx context.Context) error {
 		}).
 		SetConnectionLostHandler(func(_ paho.Client, err error) {
 			slog.Warn("mqtt connection lost", "error", err)
+		}).
+		SetReconnectingHandler(func(_ paho.Client, _ *paho.ClientOptions) {
+			slog.Warn("mqtt broker unavailable, retrying...", "broker", d.cfg.BrokerURL)
 		})
 
 	if d.cfg.Username != "" {
@@ -128,13 +133,8 @@ func (d *Driver) Run(ctx context.Context) error {
 	d.client = client
 	d.mu.Unlock()
 
-	tok := client.Connect()
-	if !tok.WaitTimeout(10 * time.Second) {
-		return fmt.Errorf("mqtt connect timeout to %s", d.cfg.BrokerURL)
-	}
-	if err := tok.Error(); err != nil {
-		return fmt.Errorf("mqtt connect error: %w", err)
-	}
+	// При SetConnectRetry(true) Connect() работает асинхронно в фоне и не блокирует запуск
+	client.Connect()
 
 	ticker := time.NewTicker(time.Duration(d.cfg.PublishIntervalMs) * time.Millisecond)
 	defer ticker.Stop()
