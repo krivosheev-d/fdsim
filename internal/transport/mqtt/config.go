@@ -19,18 +19,19 @@ type MetricBinding struct {
 }
 
 type DriverConfig struct {
-	BrokerURL         string          `json:"broker_url"`          // например, "tcp://127.0.0.1:1883"
-	ClientID          string          `json:"client_id"`           // опционально
-	Username          string          `json:"username"`            // опционально
-	Password          string          `json:"password"`            // опционально
-	GroupID           string          `json:"group_id"`            // Sparkplug Group ID
-	EdgeNodeID        string          `json:"edge_node_id"`        // Sparkplug Edge Node ID
-	PrimaryHostID     string          `json:"primary_host_id"`     // опционально: ID главной SCADA (топик spBv1.0/STATE/<id>)
-	PublishIntervalMs int             `json:"publish_interval_ms"` // период публикации DATA (по умолчанию 1000 мс)
-	ReportByException bool            `json:"report_by_exception"` // публиковать только изменившиеся значения
-	Deadband          float64         `json:"deadband"`            // порог изменения для ReportByException
-	UseAliases        bool            `json:"use_aliases"`         // использовать числовые alias в NDATA/DDATA
-	Bindings          []MetricBinding `json:"bindings"`
+	BrokerURL              string          `json:"broker_url"`                // например, "tcp://127.0.0.1:1883"
+	ClientID               string          `json:"client_id"`                 // опционально
+	Username               string          `json:"username"`                  // опционально
+	Password               string          `json:"password"`                  // опционально
+	GroupID                string          `json:"group_id"`                  // Sparkplug Group ID
+	EdgeNodeID             string          `json:"edge_node_id"`              // Sparkplug Edge Node ID
+	PrimaryHostID          string          `json:"primary_host_id"`           // опционально: ID главной SCADA (топик spBv1.0/STATE/<id>)
+	PublishIntervalMs      int             `json:"publish_interval_ms"`       // период публикации DATA (по умолчанию 1000 мс)
+	ReportByException      bool            `json:"report_by_exception"`       // публиковать только изменившиеся значения
+	Deadband               float64         `json:"deadband"`                  // порог изменения для ReportByException
+	UseAliases             bool            `json:"use_aliases"`               // использовать числовые alias в NDATA/DDATA
+	ConnectRetryIntervalMs int             `json:"connect_retry_interval_ms"` // интервал реконнекта к брокеру в мс (по умолчанию 3000)
+	Bindings               []MetricBinding `json:"bindings"`
 }
 
 type compiledBinding struct {
@@ -72,6 +73,12 @@ func parseAndCompileConfig(rawCfg json.RawMessage, pi *processimage.ProcessImage
 	}
 	if cfg.PublishIntervalMs <= 0 {
 		cfg.PublishIntervalMs = 1000
+	}
+	if cfg.ConnectRetryIntervalMs < 0 {
+		return cfg, nil, fmt.Errorf("mqtt: connect_retry_interval_ms must be >= 0")
+	}
+	if cfg.ConnectRetryIntervalMs == 0 {
+		cfg.ConnectRetryIntervalMs = 3000
 	}
 	if cfg.Deadband < 0 {
 		return cfg, nil, fmt.Errorf("mqtt: deadband must be >= 0")
