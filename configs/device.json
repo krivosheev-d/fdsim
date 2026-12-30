@@ -146,6 +146,7 @@
         "report_by_exception": true,
         "deadband": 0.05,
         "use_aliases": true,
+        "connect_retry_interval_ms": 3000,
         "bindings": [
           {
             "channel_id": "ch_sine_sensor",
