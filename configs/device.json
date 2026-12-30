@@ -113,7 +113,8 @@
     {
       "type": "opcua",
       "config": {
-        "endpoint": "opc.tcp://0.0.0.0:4840",
+        "host": "0.0.0.0",
+        "port": 4840,
         "namespace_uri": "urn:fdsim:plc_01",
         "bindings": [
           {
@@ -129,6 +130,43 @@
             "target": "output",
             "node_id": "ns=1;s=Furnace.Temperature",
             "browse_name": "Temperature",
+            "data_type": "float32",
+            "access": "ro"
+          }
+        ]
+      }
+    },
+    {
+      "type": "mqtt",
+      "config": {
+        "broker_url": "tcp://127.0.0.1:1883",
+        "group_id": "factory_line_1",
+        "edge_node_id": "plc_01",
+        "publish_interval_ms": 500,
+        "report_by_exception": true,
+        "deadband": 0.05,
+        "use_aliases": true,
+        "bindings": [
+          {
+            "channel_id": "ch_sine_sensor",
+            "target": "output",
+            "metric_name": "SineSensor.Value",
+            "data_type": "float32",
+            "access": "ro"
+          },
+          {
+            "channel_id": "ch_furnace",
+            "target": "input",
+            "device_id": "furnace_01",
+            "metric_name": "PowerSetpoint",
+            "data_type": "float32",
+            "access": "rw"
+          },
+          {
+            "channel_id": "ch_furnace",
+            "target": "output",
+            "device_id": "furnace_01",
+            "metric_name": "Temperature",
             "data_type": "float32",
             "access": "ro"
           }
